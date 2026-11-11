@@ -160,7 +160,7 @@ Rubric (keep the voice: short, lower-case, no full stops):
   is fine. Any `Other error` is never ok: with a fine render (`ok`) the builder turns the slide
   ORANGE (`border=#ff9300`, status `warn`) and appends the SHOULD line `all page resources load -
   N of M couldn't be loaded with 'Other error'` plus one `<Type> <host+path>` line per resource.
-  Broken render stays red (red wins). The summary slide counts `warn` separately, not as pass.
+  Broken render stays red (red wins). The Page resources panel image gets the same border as the Tested page screenshot (red / orange / green). The summary slide counts `warn` separately, not as pass.
 - Every `not-ok` JS or GSC finding needs at least one `is` line (the builder refuses otherwise).
   A passing test may also be written as `is: ["OK"]`.
 

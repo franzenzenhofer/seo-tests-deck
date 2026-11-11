@@ -53,6 +53,13 @@ describe('buildGscSlide borders', () => {
     expect(buildGscSlide(page, onlyRobots, ok)).toContain('![border=green](shots/p-gsc.png)');
     expect(buildGscSlide(page, withOtherErrors, { ...ok, status: 'not-ok' })).toContain('![border=red](shots/p-gsc.png)');
   });
+
+  it('gives the resources panel image the same border as the screenshot', () => {
+    const res = '(shots/p-gsc-resources.png)';
+    expect(buildGscSlide(page, withOtherErrors, ok)).toContain('![border=#ff9300]' + res);
+    expect(buildGscSlide(page, onlyRobots, ok)).toContain('![border=green]' + res);
+    expect(buildGscSlide(page, withOtherErrors, { ...ok, status: 'not-ok' })).toContain('![border=red]' + res);
+  });
 });
 
 describe('shortUrl', () => {

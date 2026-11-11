@@ -157,9 +157,9 @@ describe('buildDeckMarkdown', () => {
     expect(deckMarkdown).toContain('![border=red](shots/detail-page-psi.png)');
   });
 
-  it('renders the GSC IS/SHOULD block and a red border on the main screenshot', () => {
+  it('renders the GSC IS/SHOULD block and red borders on both screenshots', () => {
     expect(deckMarkdown).toContain('![border=red](shots/detail-page-gsc.png)');
-    expect(deckMarkdown).toContain('![border=green](shots/detail-page-gsc-resources.png)');
+    expect(deckMarkdown).toContain('![border=red](shots/detail-page-gsc-resources.png)');
     expect(deckMarkdown).toContain('- **IS (not ok)**');
     expect(deckMarkdown).toContain('- 4/64 resources could not be loaded');
     expect(deckMarkdown).toContain('- **SHOULD**');

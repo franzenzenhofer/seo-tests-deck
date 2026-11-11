@@ -79,14 +79,13 @@ export function buildJsSlide(page: PageRun, js: JsResult, finding: JsFinding): s
 
 export function buildGscSlide(page: PageRun, gsc: GscResult, reviewed: TestFinding): string {
   const finding = applyResourceRule(gsc, reviewed);
+  const border = statusBorder(finding.status);
   return [
     '<!-- _class: scope-shot-notes -->',
     scopeLine(page),
     `Tool: assets/${LOGO_FILES.gsc}`,
     '# GSC Inspect URL',
-    [`![border=${statusBorder(finding.status)}](${gsc.screenshot})`, `![border=green](${gsc.resources})`].join(
-      '\n'
-    ),
+    [`![border=${border}](${gsc.screenshot})`, `![border=${border}](${gsc.resources})`].join('\n'),
     renderNotesBlock(finding, GSC_DEFAULT_OK_TEXT),
     `Caption: [${gsc.inspectUrl}](${gsc.inspectUrl})`
   ].join('\n\n');
