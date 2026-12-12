@@ -1,6 +1,6 @@
 ---
 name: seo-tests-deck
-description: Use when someone asks for the "3 SEO Tests" deck for a website, a PageSpeed Insights + "JS turned off" + Google Search Console live-test check of start, list and detail pages, a screenshot deck with red/green boxes and IS / SHOULD comments per page type, or a quick technical-SEO health check of one URL per template that ends in a pdf / pptx / html deck.
+description: "Build the \"3 SEO Tests\" deck for a site: PageSpeed, JS-off and GSC live-test screenshots with red/green boxes and IS/SHOULD comments for start, list and detail pages; output pdf, pptx or html."
 ---
 
 # 3 SEO Tests deck
