@@ -37,14 +37,40 @@ export const screenshotLocator = async (locator: Locator, file: string): Promise
 
 /* The content area right of the navigation, with the "Tested page" drawer
    open - what the 2024 reference deck shows. */
-export const mainPanel = async (page: Page): Promise<Locator> => {
-  const panels = page.locator('div[data-leave-open-on-resize]');
+const PANEL_MIN_WIDTH = 800;
+const PANEL_MIN_HEIGHT = 300;
+
+const firstWide = async (panels: Locator): Promise<Locator | null> => {
   const count = await panels.count();
   for (let i = 0; i < count; i += 1) {
     const box = await panels.nth(i).boundingBox();
-    if (box !== null && box.width > 800) return panels.nth(i);
+    if (box !== null && box.width > PANEL_MIN_WIDTH) return panels.nth(i);
   }
-  throw new Error('GSC main content panel not found');
+  return null;
+};
+
+/* Since Dec 2026 Search Console no longer sets data-leave-open-on-resize (probed
+   2026-12-18: 0 such elements). The content area is then the largest c-wiz that
+   is wide and tall but narrower than the viewport (the full-width c-wiz is the
+   page shell, the 280 px one is the navigation). */
+const largestContentWiz = async (page: Page): Promise<Locator | null> => {
+  const viewport = await page.evaluate(() => window.innerWidth);
+  const wizzes = page.locator('c-wiz');
+  const count = await wizzes.count();
+  let best: { index: number; area: number } | null = null;
+  for (let i = 0; i < count; i += 1) {
+    const box = await wizzes.nth(i).boundingBox();
+    if (box === null || box.width <= PANEL_MIN_WIDTH || box.height < PANEL_MIN_HEIGHT || box.width >= viewport - 10) continue;
+    const area = box.width * box.height;
+    if (best === null || area > best.area) best = { index: i, area };
+  }
+  return best === null ? null : wizzes.nth(best.index);
+};
+
+export const mainPanel = async (page: Page): Promise<Locator> => {
+  const panel = (await firstWide(page.locator('div[data-leave-open-on-resize]'))) ?? (await largestContentWiz(page));
+  if (panel === null) throw new Error('GSC main content panel not found');
+  return panel;
 };
 
 export const shotPath = (runDir: string, slug: string, suffix: string): string => join(runDir, 'shots', `${slug}-gsc${suffix}.png`);

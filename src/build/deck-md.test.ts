@@ -123,12 +123,12 @@ describe('buildDeckMarkdown', () => {
     expect(slideCount).toBe(SLIDES);
   });
 
-  it('puts the at-a-glance summary right after the overview', () => {
+  it('puts the at-a-glance summary last, after every page (never first)', () => {
     const slides = deckMarkdown.split('\n\n---\n\n');
-    expect(slides[2]).toContain('# 1 of 2 page types pass all 3 SEO tests');
-    expect(slides[2]).toContain('- **PSI mobile:** 1 of 2 ok, scores 50 to 65 (pass: 80+)');
-    expect(slides[2]).toContain('- **JS turned off:** 0 of 1 ok');
-    expect(slides[2]).toContain('- **GSC live test:** 0 of 1 ok');
+    expect(slides[slides.length - 1]).toContain('# 1 of 2 page types pass all 3 SEO tests');
+    expect(slides[slides.length - 1]).toContain('- **PSI mobile:** 1 of 2 ok, scores 50 to 65 (pass: 80+)');
+    expect(slides[slides.length - 1]).toContain('- **JS turned off:** 0 of 1 ok');
+    expect(slides[slides.length - 1]).toContain('- **GSC live test:** 0 of 1 ok');
     expect(deckMarkdown).toContain('Footer: Example Author / 27.05.2024');
   });
 

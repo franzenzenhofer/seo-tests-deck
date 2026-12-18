@@ -75,13 +75,15 @@ function buildPageSlides(page: PageRun, findings: Findings): readonly string[] {
 export function buildDeckMarkdown(manifest: Manifest, findings: Findings, options: DeckOptions): string {
   const slides: string[] = [
     buildTitleSlide(findings, manifest.site.origin, options.author),
-    buildOverviewSlide(),
-    buildSummarySlide(manifest, findings)
+    buildOverviewSlide()
   ];
 
   for (const page of manifest.pages) {
     slides.push(...buildPageSlides(page, findings));
   }
+
+  /* Franz, 2026-12-18: the at-a-glance result is always the LAST slide of the 3 SEO Tests, never the first. */
+  slides.push(buildSummarySlide(manifest, findings));
 
   return `${buildFrontMatter(findings.brand, options.author)}\n\n${slides.join('\n\n---\n\n')}\n`;
 }

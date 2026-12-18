@@ -23,11 +23,11 @@ this package) as html, pdf, pptx and, on macOS with Keynote, key.
 |---|---|---|---|
 | 1 | Title | `title-left` | `3 SEO Tests`, site link, `Footer: <author> / DD.MM.YYYY`, brand logo bottom-right on every slide |
 | 2 | Overview | `title-bullets-left` | "3 SEO Tests to do 80% of technical onpage/onsite SEO right!" with the pass rule of each test (the builder emits it) |
-| 3 | At a glance | `title-bullets-left` | "N of M page types pass all 3 SEO tests", then per test "x of y ok" (PSI also the score range) |
 | per page | Section | `section-left` | page type + URL link |
 | | PSI | `scope-shot` | `SCOPE: <page type> (<url>)` + PSI logo, mobile report from the gauge down to the first audit group, red border below 80, caption = PSI analysis URL |
 | | JS off | `scope-compare` | Chrome logo, columns `JS on` (initial), `JS on` (after the consent click, when a banner was found), `JS off`; red border on the shot that shows the problem; IS / SHOULD notes |
 | | GSC | `scope-shot-notes` | Search Console logo, live-test panel (red border when not ok) + page-resources panel (green border), IS / SHOULD notes, caption = inspect URL |
+| last | At a glance | `title-bullets-left` | "N of M page types pass all 3 SEO tests", then per test "x of y ok" (PSI also the score range). Always the LAST slide, never the first (Franz, 2026-12-18) |
 
 Test order is always PSI, JS, GSC. Page types appear in the order of the pages file. A test that
 was not captured has no slide. Slide count = 3 + pages x (1 + captured tests).
