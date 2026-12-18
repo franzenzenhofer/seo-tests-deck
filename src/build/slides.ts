@@ -10,8 +10,15 @@ const GSC_DEFAULT_OK_TEXT = 'rendered page shows the main content';
 export const WARN_BORDER = '#ff9300';
 type Border = 'red' | 'green' | typeof WARN_BORDER;
 
+/** The SCOPE box holds one line: longer URLs show a shortened link text, the link itself stays the full URL. */
+export const SCOPE_URL_MAX_CHARS = 60;
+
+export function scopeUrlText(url: string): string {
+  return url.length <= SCOPE_URL_MAX_CHARS ? url : `${url.slice(0, SCOPE_URL_MAX_CHARS - 1)}…`;
+}
+
 function scopeLine(page: PageRun): string {
-  return `Scope: ${page.type} ([${page.url}](${page.url}))`;
+  return `Scope: ${page.type} ([${scopeUrlText(page.url)}](${page.url}))`;
 }
 
 export function buildSectionSlide(page: PageRun): string {
