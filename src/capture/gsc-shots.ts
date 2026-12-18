@@ -53,18 +53,58 @@ const firstWide = async (panels: Locator): Promise<Locator | null> => {
    2026-12-18: 0 such elements). The content area is then the largest c-wiz that
    is wide and tall but narrower than the viewport (the full-width c-wiz is the
    page shell, the 280 px one is the navigation). */
+const PANEL_MARK = 'data-seo-tests-deck-panel';
+
+/* Measured in ONE evaluate: per-element locator.boundingBox() waited 30 s on
+   c-wiz nodes Google re-renders (2026-12-18), so the winner is marked in the DOM. */
 const largestContentWiz = async (page: Page): Promise<Locator | null> => {
-  const viewport = await page.evaluate(() => window.innerWidth);
-  const wizzes = page.locator('c-wiz');
-  const count = await wizzes.count();
-  let best: { index: number; area: number } | null = null;
-  for (let i = 0; i < count; i += 1) {
-    const box = await wizzes.nth(i).boundingBox();
-    if (box === null || box.width <= PANEL_MIN_WIDTH || box.height < PANEL_MIN_HEIGHT || box.width >= viewport - 10) continue;
-    const area = box.width * box.height;
-    if (best === null || area > best.area) best = { index: i, area };
-  }
-  return best === null ? null : wizzes.nth(best.index);
+  const found = await page.evaluate(
+    ({ minW, minH, mark }) => {
+      let best: Element | null = null;
+      let bestArea = 0;
+      for (const el of Array.from(document.querySelectorAll('c-wiz'))) {
+        const r = el.getBoundingClientRect();
+        if (r.width <= minW || r.height < minH || r.width >= window.innerWidth - 10) continue;
+        if (r.width * r.height > bestArea) [best, bestArea] = [el, r.width * r.height];
+      }
+      document.querySelectorAll(`[${mark}]`).forEach((el) => el.removeAttribute(mark));
+      if (best === null) return false;
+      (best as Element).setAttribute(mark, '1');
+      return true;
+    },
+    { minW: PANEL_MIN_WIDTH, minH: PANEL_MIN_HEIGHT, mark: PANEL_MARK }
+  );
+  return found ? page.locator(`[${PANEL_MARK}]`).first() : null;
+};
+
+const DRAWER_MARK = 'data-seo-tests-deck-drawer';
+const DRAWER_MAX_SHARE = 0.6;
+
+/* The right-hand "Tested page" drawer. It used to be the last
+   div[data-leave-open-on-resize]; since Dec 2026 it is found from its own tab
+   strip (HTML / Screenshot / More info): the outermost ancestor of the
+   "More info" tab that is still narrower than 60 % of the viewport. */
+export const drawerPanel = async (page: Page): Promise<Locator> => {
+  const legacy = page.locator('div[data-leave-open-on-resize]');
+  if ((await legacy.count()) > 0) return legacy.last();
+  const found = await page.evaluate(
+    ({ mark, share }) => {
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]')).filter((t) => /more info|weitere informationen/i.test(t.textContent ?? ''));
+      const tab = tabs[tabs.length - 1];
+      document.querySelectorAll(`[${mark}]`).forEach((el) => el.removeAttribute(mark));
+      if (tab === undefined) return false;
+      let drawer: Element = tab;
+      for (let el = tab.parentElement; el !== null; el = el.parentElement) {
+        if (el.getBoundingClientRect().width >= window.innerWidth * share) break;
+        drawer = el;
+      }
+      drawer.setAttribute(mark, '1');
+      return true;
+    },
+    { mark: DRAWER_MARK, share: DRAWER_MAX_SHARE }
+  );
+  if (!found) throw new Error('GSC tested-page drawer not found');
+  return page.locator(`[${DRAWER_MARK}]`).first();
 };
 
 export const mainPanel = async (page: Page): Promise<Locator> => {
@@ -118,7 +158,7 @@ export const captureResources = async (page: Page, file: string): Promise<void> 
   await page.waitForTimeout(SETTLE_MS);
   await page.locator('div[role="button"]').filter({ hasText: /Page resources/i }).last().click();
   await page.waitForTimeout(SETTLE_MS);
-  const panel = page.locator('div[data-leave-open-on-resize]').last();
+  const panel = await drawerPanel(page);
   const box = await panel.boundingBox();
   if (box === null) throw new Error('GSC page-resources panel has no bounding box');
   /* Trim the panel to its content: the lowest text-bearing element. */

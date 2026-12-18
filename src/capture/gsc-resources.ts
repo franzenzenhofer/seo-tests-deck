@@ -1,3 +1,4 @@
+import { drawerPanel } from './gsc-shots.js';
 import type { Page } from 'playwright';
 import { mergeFailedResources, parseFailedResources, type FailedResource } from './gsc-resources-parse.js';
 
@@ -8,11 +9,11 @@ import { mergeFailedResources, parseFailedResources, type FailedResource } from 
 const SCROLL_STEPS = 40;
 const SCROLL_SETTLE_MS = 400;
 
-const readPanelText = (page: Page): Promise<string> =>
-  page.locator('div[data-leave-open-on-resize]').last().evaluate((el: Element) => (el as HTMLElement).innerText);
+const readPanelText = async (page: Page): Promise<string> =>
+  (await drawerPanel(page)).evaluate((el: Element) => (el as HTMLElement).innerText);
 
-const scrollPanelDown = (page: Page): Promise<boolean> =>
-  page.locator('div[data-leave-open-on-resize]').last().evaluate((el: Element) => {
+const scrollPanelDown = async (page: Page): Promise<boolean> =>
+  (await drawerPanel(page)).evaluate((el: Element) => {
     let moved = false;
     for (const node of [el, ...el.querySelectorAll('*')]) {
       const box = node as HTMLElement;
